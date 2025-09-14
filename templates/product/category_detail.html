@@ -1,0 +1,46 @@
+{% extends "base/base.html"%}
+
+{% block content %}
+
+
+{% load static %}
+
+<!-- Category Detail Page -->
+<section class="py-10 bg-gray-50">
+  <div class="container mx-auto px-4">
+<!-- Category Header -->
+<div class="text-center mb-8">
+  <h1 class="text-3xl font-bold text-gray-800">{{ category.category_name }}</h1>
+  <p class="text-green-600 font-bold mt-1">100% Original & Authentic</p>
+  <p class="text-yellow-500 font-medium mt-1">⭐ 4.4 (39.4k Reviews)</p>
+  <p class="text-gray-600 mt-3 max-w-2xl mx-auto">
+    Whey is the liquid by-product that is obtained during the cheese-making process. 
+    Frequent use of whey protein supplements improves muscle growth, post-workout recuperation, 
+    and physical strength and stamina. If you are willing to gain muscle or bulk up muscles, 
+    consuming whey protein will help you develop a lean and powerful physique.
+  </p>
+</div>
+
+
+    <!-- Product Grid Section -->
+<div class="container mt-5 pt-5">
+  <div class="row">
+    {% for product in products %}
+    <div class="col-md-3">
+      <a href="{% url 'get_product' product.slug %}" class="title">
+        <figure class="card card-product-grid">
+          <div class="img-wrap"> 
+            <img src="/media/{{product.product_images.first.image}}"> 
+          </div>
+          <figcaption class="info-wrap border-top">
+            <b>{{product.product_name}}</b>
+            <div class="price mt-2">₹{{ product.price|floatformat:2 }}</div>
+          </figcaption>
+        </figure>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+
+
+{% endblock content %}

@@ -1,0 +1,196 @@
+{% extends "base/base.html"%}
+
+{% block content %}
+
+<section class="section-content padding-y bg">
+    <div class="container">
+        <div class="card">
+            <form method="post" action="{% url 'add_to_cart' product.uid %}">
+                {% csrf_token %}
+                <div class="row g-0">
+                    <!-- Product Gallery -->
+                    <aside class="col-md-6">
+                        <article class="gallery-wrap">
+                            <div class="img-big-wrap text-center">
+                                {% if product.product_images.first %}
+                                    <a href="#">
+                                        <img src="{{ product.product_images.first.image.url }}" 
+                                             class="img-fluid" 
+                                             alt="{{ product.product_name }}">
+                                    </a>
+                                {% endif %}
+                            </div>
+                            <div class="thumbs-wrap d-flex mt-2">
+                                {% for image in product.product_images.all %}
+                                    <a href="#" class="item-thumb me-2">
+                                        <img src="{{ image.image.url }}" 
+                                             class="img-thumbnail" 
+                                             alt="{{ product.product_name }} image">
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </article>
+                    </aside>
+    
+                    <!-- Product Info -->
+                    <main class="col-md-6 border-start">
+                        <article class="content-body p-3">
+                            <h2 class="title">{{ product.product_name }}</h2>
+    
+                            <!-- Rating -->
+                            <div class="rating-wrap my-3">
+                                <ul class="rating-stars list-unstyled d-inline-block">
+                                    <li style="width:80%" class="stars-active"> 
+                                        <i class="fa fa-star"></i><i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i><i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                    </li>
+                                    <li>
+                                        <i class="fa fa-star"></i><i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i><i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                    </li>
+                                </ul>
+                                <small class="text-muted">132 reviews</small>
+                                <small class="text-success ms-3"><i class="fa fa-clipboard-check"></i> 154 orders</small>
+                            </div>
+    
+                            <!-- Price -->
+                            <div class="mb-3"> 
+                                <var class="price h4">
+                                    ₹{% if updated_price %}{{ updated_price }}{% else %}{{ product.price }}{% endif %}
+                                </var> 
+                                 </var class="mb-3">  <div class="price mt-2"> off{{ product.discount_percentage|floatformat:2 }}</div>
+            <div class="price mt-2">price :₹{{ product.discount_price|floatformat:2 }}</div> 
+            </var>   
+
+
+
+
+                                <span class="text-muted">/per unit</span> 
+                            </div>
+    
+                            <!-- Description -->
+                            <p>{{ product.product_description }}</p>
+    
+                            <!-- Extra Info -->
+                            <dl class="row">
+                                <dt class="col-sm-3">Model#</dt>
+                                <dd class="col-sm-9">Odsy-1000</dd>
+    
+                                <dt class="col-sm-3">Color</dt>
+                                <dd class="col-sm-9">Brown</dd>
+    
+                                <dt class="col-sm-3">Delivery</dt>
+                                <dd class="col-sm-9">India, USA, Europe</dd>
+                            </dl>
+    
+                            <hr>
+    
+                            <!-- Quantity & Size -->
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label class="form-label">Quantity</label>
+                                    <div class="input-group mb-3">
+                                        <button class="btn btn-outline-secondary" type="button" id="button-minus">−</button>
+                                        <input type="text" id="quantity" name="quantity" class="form-control text-center" value="1">
+                                        <button class="btn btn-outline-secondary" type="button" id="button-plus">+</button>
+                                    </div>
+                                </div>
+    
+                                {% if product.size_variant.exists %}
+                                <div class="col-md-8">
+                                    <label>Select size</label>
+                                    <div class="mt-1">
+                                        {% for size in product.size_variant.all %}
+                                        <label class="custom-control custom-radio custom-control-inline">
+                                            <input type="radio" 
+                                                   class="size-option" 
+                                                   value="{{ size.size_name }}" 
+                                                   onchange="get_correct_price('{{ size.size_name }}')" 
+                                                   name="variant" 
+                                                   {% if selected_size == size.size_name %}checked{% endif %}> 
+                                            <div class="custom-control-label">{{ size.size_name }}</div>
+                                        </label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            {% if product.flavour_variant.all %}
+<div class="col-md-8">
+    <label>Select flavour</label>
+    <div class="mt-1">
+        {% for flavour in product.flavour_variant.all %}
+        <label class="custom-control custom-radio custom-control-inline">
+            <input type="radio" 
+                   class="flavour-option" 
+                   value="{{ flavour.flavour_name }}" 
+                   onchange="get_correct_price('{{ flavour.flavour_name }}')" 
+                   name="flavour" 
+                   {% if selected_flavour == flavour.flavour_name %}checked{% endif %}> 
+            <div class="custom-control-label">{{ flavour.flavour_name }}</div>
+        </label>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+
+
+
+
+    
+                            <!-- Buttons -->
+                            <a href="#" class="btn btn-primary mt-3">Buy now</a>
+                            
+                            {% comment %} <a href="{% url 'add_to_cart' product.uid %}?variant={{ selected_size }}&qty=1" 
+                               class="btn btn-outline-primary mt-3"
+                               id="add-to-cart-btn">
+                               <span class="text">Add to cart</span> 
+                               <i class="fas fa-shopping-cart"></i>
+                            </a> {% endcomment %}
+                            <button class="btn btn-outline-primary mt-3" type="submit">
+                                <span class="text">Add to cart</span> 
+                               <i class="fas fa-shopping-cart"></i>
+                            </button>
+                        </article>
+                    </main>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Scripts -->
+<script>
+//function get_correct_price(size) {
+    // Reload with ?size= query
+//   window.location.href = window.location.pathname + "?size=" + size;
+//}
+
+// Update "Add to cart" button dynamically
+//document.querySelectorAll(".size-option").forEach(option => {
+//    option.addEventListener("change", function() {
+//        let btn = document.getElementById("add-to-cart-btn");
+//        let qty = document.getElementById("quantity") ? document.getElementById("quantity").value : 1;
+//        btn.href = "{% url 'add_to_cart' product.uid %}?variant=" + this.value + "&qty=" + qty;
+//    });
+//});
+
+// Quantity buttons
+document.getElementById("button-plus").addEventListener("click", function() {
+    let qty = document.getElementById("quantity");
+    qty.value = parseInt(qty.value) + 1;
+});
+document.getElementById("button-minus").addEventListener("click", function() {
+    let qty = document.getElementById("quantity");
+    if (parseInt(qty.value) > 1) {
+        qty.value = parseInt(qty.value) - 1;
+    }
+});
+</script>
+
+
+{% endblock content %}

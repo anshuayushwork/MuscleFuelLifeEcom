@@ -1,0 +1,132 @@
+{% extends "base/base.html"%}
+
+{% block content %}
+
+<!-- Carousel Section -->
+<div id="carouselExample" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3000">
+
+  <div class="carousel-indicators">
+    {% for img in carousel_images %}
+      <button type="button" data-bs-target="#carouselExample" data-bs-slide-to="{{ forloop.counter0 }}" 
+              class="{% if forloop.first %}active{% endif %}"></button>
+    {% endfor %}
+  </div>
+
+  <div class="carousel-inner">
+    {% for img in carousel_images %}
+      <div class="carousel-item {% if forloop.first %}active{% endif %}">
+        <img src="{{ img.image.url }}" class="d-block w-100" alt="{{ img.title }}">
+        {% if img.title %}
+          <div class="carousel-caption d-none d-md-block">
+            <h5>{{ img.title }}</h5>
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </button>
+</div>
+
+<!-- Product Grid Section -->
+<div class="container mt-5 pt-5">
+  <div class="row">
+    {% for product in products %}
+    <div class="col-md-4">
+      <a href="{% url 'get_product' product.slug %}" class="title text-decoration-none">
+        <figure class="card card-product-grid">
+          <div class="img-wrap"> 
+            <img src="/media/{{product.product_images.first.image}}"> 
+          </div>
+          <figcaption class="info-wrap border-top">
+            <b>{{product.product_name}}</b>
+            <div class="d-flex">
+              <div class="price mt-2  fw-bold me-2">{{ product.discount_price|floatformat:2 }}</div>
+              <div class="price mt-2 small text-decoration-line-through text-muted me-2">₹{{ product.price|floatformat:2 }}</div>
+              <div class="price mt-2 small text-success">{{ product.discount_percentage|floatformat:2 }}% OFF</div>
+            </div>
+          </figcaption>
+        </figure>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+
+<!-- new category Grid Section -->
+<div class="container mt-5 pt-5">
+  <div class="row">
+    <h2 class="text-2xl font-bold text-center mb-8">Shop by Categories</h2>
+    
+     {% for category in categories %}
+    <div class="col-md-3">
+     <a href="{% url 'category_detail' category.slug %}">
+        <figure class="card card-product-grid">
+          <div class="img-wrap"> 
+            <img src="/media/{{category.catogery_image }}"> 
+          </div>
+          <figcaption class="info-wrap border-top">
+            <b>{{category.category_name}}</b>
+            {% comment %} <div class="price mt-2">₹{{ product.price|floatformat:2 }}</div> {% endcomment %}
+          </figcaption>
+        </figure>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Catogery Section -->
+{% load static %}
+
+
+{% comment %} <!-- Category Section -->
+<section class="py-10 bg-gray-50">
+  <div class="container mx-auto px-4">
+    <h2 class="text-2xl font-bold text-center mb-8">Shop by Categories</h2>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+      {% for category in categories %}
+      <div class="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-lg transition">
+        <a href="{% url 'category_detail' category.slug %}">
+          <img src="{{ category.catogery_image.url }}" alt="{{ category.category_name }}" class="w-full h-48 object-cover">
+          <div class="p-4 text-center">
+            <h3 class="text-lg font-semibold text-gray-800">{{ category.category_name }}</h3>
+          </div>
+        </a>
+      </div>
+      {% empty %}
+      <p class="col-span-4 text-center text-gray-600">No categories available.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+ {% endcomment %}
+
+
+
+<!-- Brand Range Section -->
+<div class="container my-5">
+  <h3 class="text-center mb-4">Our Brand Range</h3>
+  <div class="row text-center">
+    {% for brand in brands %}
+      <div class="col-6 col-md-2 mb-4">
+        {% if brand.website %}
+          <a href="{{ brand.website }}" target="_blank">
+            <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" class="img-fluid" style="max-height:80px; object-fit:contain;">
+          </a>
+        {% else %}
+          <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" class="img-fluid" style="max-height:80px; object-fit:contain;">
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock content %}
